@@ -39,8 +39,10 @@ app.use((req, res, next) => {
 // 3) ROUTES
 app.use('/api/v1/tours', tourRouter); //This is known as mouting of
 app.use('/api/v1/users', userRouter);
+// This should be in last only as it is for those routes which are not present and we are handling those
 
-app.all('*', (req, res, next) => {
+
+app.all('*', (req, res, next) => { 
   // res.status(404).json({
   //   status: 'fail',
   //   messsage: `Can't find ${req.originalUrl} on this server`,
@@ -49,6 +51,8 @@ app.all('*', (req, res, next) => {
   // const err = new Error(`Can't find ${req.originalUrl} on this server`);
   // err.status = 'fail';
   // err.statusCode = 404;
+
+  // Anything we pass inside a next() express considers it as err
 
   next(new AppError( `Can't find ${req.originalUrl} on this server`, 404)); 
 });

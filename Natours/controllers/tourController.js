@@ -1,4 +1,4 @@
-// const fs = require('fs');
+
 const { join } = require('node:path');
 const Tour = require('./../models/tourModels');
 const APIFeatures = require('./../utils/apiFeatures');
@@ -25,7 +25,7 @@ exports.getAllTours = async (req, res) => {
         id: tour._id,
         name: tour.name,
       })),
-    );
+    ); 
 
     //SEND RESPONSE
     res.status(200).json({
@@ -61,24 +61,23 @@ exports.getTour = async (req, res) => {
   }
 };
 
-exports.createTour = async (req, res) => {
-  try {
-    const newTour = await Tour.create(req.body);
-    // const newTour = new Tour({});
-    // newTour.save()
-    res.status(201).json({
-      status: 'success',
-      data: {
-        tour: newTour,
-      },
-    });
-  } catch (err) {
-    res.status(400).json({
-      status: 'fail',
-      message: err.message,
-    });
-  }
+const catchAsync = fn => {
+  return (req, res, next) => {
+    fn(req, res, next).catch(err => next(err));
+  };
 };
+
+exports.createTour = catchAsync(async (req, res,next) => {
+  const newTour = await Tour.create(req.body);
+  // const newTour = new Tour({});
+  // newTour.save()
+  res.status(201).json({
+    status: 'success',
+    data: {
+      tour: newTour,
+    },
+  });
+});
 
 exports.updateTour = async (req, res) => {
   try {
@@ -355,53 +354,53 @@ exports.getMonthlyPlan = async (req,res) => {
 //     const newTour = await Tour.create(req.body);
 //     // const newTour = new Tour({});
 //     // newTour.save()
-//     res.status(201).json({
-//       status: 'success',
-//       data: {
-//         tour: newTour,
-//       },
-//     });
-//   } catch (err) {
-//     res.status(400).json({
-//       status: 'fail',
-//       message: err.message,
-//     });
-//   }
-// };
+// //     res.status(201).json({
+// //       status: 'success',
+// //       data: {
+// //         tour: newTour,
+// //       },
+// //     });
+// //   } catch (err) {
+// //     res.status(400).json({
+// //       status: 'fail',
+// //       message: err.message,
+// //     });
+// //   }
+// // };
 
-// exports.updateTour = async (req, res) => {
-//   try {
-//     const tour = await Tour.findByIdAndUpdate(req.params.id, req.body, {
-//       new: true,
-//       runValidators: true,
-//     });
-//     res.status(200).json({
-//       status: 'success',
-//       data: {
-//         // tour: tour
-//         tour, //both are same due to ES6 we no longer have to write when the name of property and value is same
-//       },
-//     });
-//   } catch (err) {
-//     res.status(404).json({
-//       status: 'fail',
-//       message: err.message,
-//     });
-//   }
-// };
+// // exports.updateTour = async (req, res) => {
+// //   try {
+// //     const tour = await Tour.findByIdAndUpdate(req.params.id, req.body, {
+// //       new: true,
+// //       runValidators: true,
+// //     });
+// //     res.status(200).json({
+// //       status: 'success',
+// //       data: {
+// //         // tour: tour
+// //         tour, //both are same due to ES6 we no longer have to write when the name of property and value is same
+// //       },
+// //     });
+// //   } catch (err) {
+// //     res.status(404).json({
+// //       status: 'fail',
+// //       message: err.message,
+// //     });
+// //   }
+// // };
 
-// exports.deleteTour = async (req, res) => {
-//   try {
-//     await Tour.findByIdAndDelete(req.params.id);
+// // exports.deleteTour = async (req, res) => {
+// //   try {
+// //     await Tour.findByIdAndDelete(req.params.id);
 
-//     res.status(204).json({
-//       status: 'Success',
-//       data: null,
-//     });
-//   } catch (err) {
-//     res.status(404).json({
-//       status: 'Fail',
-//       message: err.message,
-//     });
-//   }
-// };
+// //     res.status(204).json({
+// //       status: 'Success',
+// //       data: null,
+// //     });
+// //   } catch (err) {
+// //     res.status(404).json({
+// //       status: 'Fail',
+// //       message: err.message
+// //     });  
+// //   }
+// // };

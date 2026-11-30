@@ -5,12 +5,13 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug Natours",
+      "name": "Debug Natours with Nodemon",
+      "runtimeExecutable": "nodemon",
       "program": "${workspaceFolder}/server.js",
-      "cwd": "${workspaceFolder}",
-      "skipFiles": ["<node_internals>/**"],
+      "restart": true,
       "console": "integratedTerminal",
-      "restart": false
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"]
     }
   ]
 }

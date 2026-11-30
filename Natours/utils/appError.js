@@ -1,3 +1,4 @@
+// Error is an built in error class
 class AppError extends Error {
     constructor(message, statusCode) {
         super(message);
