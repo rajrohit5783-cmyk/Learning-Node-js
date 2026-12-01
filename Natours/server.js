@@ -26,3 +26,17 @@ const port = process.env.PORT || 8000;
 app.listen(port, () => {
   console.log(`App runnig on port ${port}...`);
 });
+
+// const port = process.env.PORT || 8000;
+
+// const server = app.listen(port, () => {
+//   console.log(`App running on port ${port}...`);
+// });
+
+// server.on('error', (err) => {
+//   if (err.code === 'EADDRINUSE') {
+//     console.log(`Port ${port} is already in use!`);
+//   } else {
+//     console.error(err);
+//   }
+// });
