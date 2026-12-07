@@ -1,7 +1,9 @@
-const express = require('express')
+const express = require('express');
 const userController = require('./../controllers/userController');
+const authController = require('./../controllers/authController');
 const router = express.Router();
-const fs = require('fs');
+
+router.post('/signup', authController.singup);
 
 router
   .route('/')
@@ -14,5 +16,4 @@ router
   .patch(userController.updateUser)
   .delete(userController.deleteUser);
 
-
-  module.exports = router;
+module.exports = router;

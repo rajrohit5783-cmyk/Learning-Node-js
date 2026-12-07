@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const { kMaxLength } = require('node:buffer');
 const slugify = require('slugify');
-const validator = require('validator')
+const validator = require('validator');
 
 const tourSchema = new mongoose.Schema(
   {
