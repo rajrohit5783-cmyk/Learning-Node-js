@@ -13,8 +13,7 @@ const sendErrorDev = (err, res) => {
   });
 };
 
-
-const  handleDuplicateFieldsDB = err => {
+const handleDuplicateFieldsDB = (err) => {
   const value = err.errmsg.match(/(["'])(?:(?=(\\?))\2.)*?\1/);
   console.log(value);
   const message = `Duplicate field value: ${value} , Please use another value!`;
@@ -22,13 +21,16 @@ const  handleDuplicateFieldsDB = err => {
   return new AppError(message, 400);
 };
 
-
-const handleValidationErrorDB = err => {
-  const errors = Object.values(err.error).map(el => el.message);
+const handleValidationErrorDB = (err) => {
+  const errors = Object.values(err.error).map((el) => el.message);
   const message = `Invalid input data. ${errors.join('. ')}`;
   return new AppError(message, 400);
-
 };
+
+const handleJWTError = () =>
+  new AppError('Invalid token, Please log in again', 401);
+const handleJWTExpireError = () =>
+  new AppError('Your token has expired! Please log in again.', 401);
 
 const sendErrorProd = (err, res) => {
   // Operational, trusted error: send message to client
@@ -63,12 +65,17 @@ module.exports = (err, req, res, next) => {
       error = handleCastErrorDB(error);
     }
 
-    if(error.code === 11000){
-      error = handleDuplicateFieldsDB(error); 
-
+    if (error.code === 11000) {
+      error = handleDuplicateFieldsDB(error);
     }
-    if(error.name === 'ValidationError'){
+    if (error.name === 'ValidationError') {
       error = handleValidationErrorDB(error);
+    }
+    if (error.name === 'JsonWebTokenError') {
+      error = handleJWTError();
+    }
+    if (error.name === 'TokenExpiredError') {
+      error = handleJWTExpireError();
     }
     sendErrorProd(error, res);
   }
