@@ -2,59 +2,59 @@ const mongoose = require('mongoose');
 const validator = require('validator');
 const bcrypt = require('bcryptjs');
 
-
-
-
 //Schema (learn how to write this)
 const userSchema = new mongoose.Schema({
-    name: {
-        type: String,
-        required: [true, 'Please tell your name!']
+  name: {
+    type: String,
+    required: [true, 'Please tell your name!'],
+  },
+  email: {
+    type: String,
+    required: [true, 'Please provide your name'],
+    unique: true,
+    lowercase: true,
+    validate: [validator.isEmail, 'Please provide a valid email'],
+  },
+  photo: String,
+  password: {
+    type: String,
+    required: [true, 'Please provide a password'],
+    minlength: 8,
+    select: false,
+  },
+  passwordConfirm: {
+    type: String,
+    required: [true, 'Please confirm your password'],
+    validate: {
+      //This only works on CREATE and SAVE!!!
+      validator: function (el) {
+        return el === this.password;
+      },
+      message: 'Passwords are not the same!!',
     },
-    email: {
-        type: String,
-        required: [true,'Please provide your name'],
-        unique : true,
-        lowercase: true,
-        validate: [validator.isEmail,'Please provide a valid email']
-    },
-    photo: String,
-    password: {
-        type: String,
-        required: [true, 'Please provide a password'],
-        minlength: 8,
-        select: false
-    },
-    passwordConfirm: {
-        type: String,
-        required: [true, 'Please confirm your password'],
-        validate: {
-            //This only works on CREATE and SAVE!!!
-            validator: function(el){
-                return el === this.password; 
-            },
-            message: 'Passwords are not the same!!'
-
-        }
-    }
-
+  },
 });
 
-userSchema.pre('save', async function(next){
+userSchema.pre('save', async function (next) {
+  //Only run this fn if password was actually modified
+  if (!this.isModified('password')) {
+    return next();
+  }
 
-    //Only run this fn if password was actually modified
-    if(!this.isModified('password')) {
-        return next();
-    }
+  //Hash the password with cost of 12
+  this.password = await bcrypt.hash(this.password, 12);
 
-    //Hash the password with cost of 12 
-    this.password = await bcrypt.hash(this.password, 12);
-
-    //Delete passwordConfirm field
-    this.passwordConfirm = undefined;
-
-
+  //Delete passwordConfirm field
+  this.passwordConfirm = undefined;
 });
+
+userSchema.methods.correctPassword = async function (
+  candidatePassword,
+  userPassword,
+) {
+  // this.password  this not gonna work as the password is set to false so its not present here (see the above code and usnerstand why this does't work)
+  return await bcrypt.compare(candidatePassword, userPassword);
+};
 
 const User = mongoose.model('User', userSchema);
 module.exports = User;
