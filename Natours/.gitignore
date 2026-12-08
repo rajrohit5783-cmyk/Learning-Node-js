@@ -1,3 +1,60 @@
+# Dependencies
 node_modules/
+**/node_modules/
+
+# Environment variables and secrets
 .env
+.env.*
 *.env
+config.env
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# macOS
+.DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+
+# Other projects / folders
+rev_node/
+
+# Runtime files
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage
+coverage/
+
+# Build outputs
+dist/
+build/
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+
+# IDE and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+tmp/
+temp/
+
+# Testing
+.nyc_output/
+
+# Optional package manager files
+# Keep package-lock.json committed
