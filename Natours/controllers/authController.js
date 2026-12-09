@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { promisify } = require('util'); //Learn what we did here and why
 const jwt = require('jsonwebtoken');
 const User = require('./../models/userModel');
@@ -132,25 +133,55 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
   const resetURL = `${req.protocol}://${req.get('host')}/api/v1/users/resetPassword/${resetToken}`;
 
   const message = `Forgot Your password? Submit a PATCH request with your new password and passwordConfirm to: ${resetURL}.\nIf you didn't forget your password, please ignore this email;!`;
-  try{
-     await sendEmail({
-    email: user.email,
-    subject: 'Your password reset token (Valid for 10 mins)',
-    message:message
+  try {
+    await sendEmail({
+      email: user.email,
+      subject: 'Your password reset token (Valid for 10 mins)',
+      message: message,
     });
-  res.status(200).json({
-    status:'success',
-    message:'Token sent to email!'
-  });
-  }
-  catch(err){
+    res.status(200).json({
+      status: 'success',
+      message: 'Token sent to email!',
+    });
+  } catch (err) {
     user.passwordResetToken = undefined;
-    user.passwordResetExpires= undefined;
-  await user.save({ validateBeforeSave: false });
+    user.passwordResetExpires = undefined;
+    await user.save({ validateBeforeSave: false });
 
-  return next(new AppError('There was an error sending the email. Try again later!'), 500)
+    return next(
+      new AppError('There was an error sending the email. Try again later!'),
+      500
+    );
   }
- 
 });
 
-exports.resetPassword = (req, res, next) => {};
+exports.resetPassword = catchAsync(async (req, res, next) => {
+  // 1) Get user based on the token
+  const hashedToken = crypto
+    .createHash('sha256')
+    .update(req.params.token)
+    .digest('hex');
+
+  const user = await User.findOne({
+    passwordResetToken: hashedToken,
+    passwordResetExpires: { $gt: Date.now()}
+  });
+  // 2) If token has not expired, and there is user
+  if(!user){
+    return next(new AppError('Token is invalid or has expired', 400))
+  }
+  user.password = req.body.password;
+  user.passwordConfirm = req.body.passwordConfirm;
+  user.passwordResetToken = undefined;
+  user.passwordResetExpires = undefined;
+  await user.save();
+
+  // 3) Update changedPasswordAt property for the user
+  // 4) log the user in, send JWT
+  const token = signToken(user._id);
+  
+  res.status(200).json({
+    status: 'success',
+    token,
+  });
+});

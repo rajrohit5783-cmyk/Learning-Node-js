@@ -47,7 +47,7 @@ const userSchema = new mongoose.Schema({
 userSchema.pre('save', async function () {
   //Only run this fn if password was actually modified
   if (!this.isModified('password')) {
-    return ;
+    return;
   }
 
   //Hash the password with cost of 12
@@ -55,6 +55,12 @@ userSchema.pre('save', async function () {
 
   //Delete passwordConfirm field
   this.passwordConfirm = undefined;
+});
+
+userSchema.pre('save', function () {
+  if (!this.isModified('password') || this.isNew) return;
+
+  this.passwordChangedAt = Date.now() - 1000;
 });
 
 userSchema.methods.correctPassword = async function (
@@ -85,7 +91,7 @@ userSchema.methods.createPasswordResetToken = function () {
     .createHash('sha256')
     .update(resetToken)
     .digest('hex');
-    console.log({resetToken}, this.passwordResetToken);
+  console.log({ resetToken }, this.passwordResetToken);
 
   this.passwordResetExpires = Date.now() + 10 * 60 * 1000;
 
