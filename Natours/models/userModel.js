@@ -16,6 +16,11 @@ const userSchema = new mongoose.Schema({
     validate: [validator.isEmail, 'Please provide a valid email'],
   },
   photo: String,
+  role: {
+    type: String,
+    enum: ['user', 'guide', 'lead-guide', 'admin'],
+    default: 'user',
+  },
   password: {
     type: String,
     required: [true, 'Please provide a password'],
@@ -57,16 +62,16 @@ userSchema.methods.correctPassword = async function (
   return await bcrypt.compare(candidatePassword, userPassword);
 };
 
-userSchema.methods.changePasswordAfter = function (JWTTimesatmp) {
+userSchema.methods.changedPasswordAfter = function (JWTTimesatmp) {
   if (this.passwordChangedAt) {
     const changedTimestamp = parseInt(
       this.passwordChangedAt.getTime() / 1000,
       10,
     );
 
-    return JWTTimesatmp < changedTimestamp;  
+    return JWTTimesatmp < changedTimestamp;
   }
-// False means NOT Changed
+  // False means NOT Changed
   return false;
 };
 const User = mongoose.model('User', userSchema);
