@@ -1,7 +1,7 @@
 const fs = require('fs');
 const express = require('express');
 const morgan = require('morgan');
-
+const rateLimit = require('express-rate-limit');
 
 const AppError = require('./utils/appError');
 const globalErrorHandler = require('./controllers/errorController');
@@ -11,10 +11,17 @@ const { error } = require('console');
 const errorController = require('./controllers/errorController');
 
 const app = express();
-// 1) MIDDLEWARES
+// 1) GLOBAL MIDDLEWARES
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
+
+const limiter = rateLimit({
+  max: 100,
+  WindowMs: 60 * 60 * 1000,
+  message: 'Too many requests from this IP, please try again in an hour!!',
+});
+app.use('/api', limiter);
 
 app.use(express.json());
 app.use(express.static(`${__dirname}/public`));
@@ -28,7 +35,7 @@ app.use(express.static(`${__dirname}/public`));
 app.use((req, res, next) => {
   req.requestTime = new Date().toISOString();
   console.log(req.headers);
-  
+
   next();
 });
 
@@ -43,8 +50,7 @@ app.use('/api/v1/tours', tourRouter); //This is known as mouting of
 app.use('/api/v1/users', userRouter);
 // This should be in last only as it is for those routes which are not present and we are handling those
 
-
-app.all('*', (req, res, next) => { 
+app.all('*', (req, res, next) => {
   // res.status(404).json({
   //   status: 'fail',
   //   messsage: `Can't find ${req.originalUrl} on this server`,
@@ -56,7 +62,7 @@ app.all('*', (req, res, next) => {
 
   // Anything we pass inside a next() express considers it as err
 
-  next(new AppError( `Can't find ${req.originalUrl} on this server`, 404)); 
+  next(new AppError(`Can't find ${req.originalUrl} on this server`, 404));
 });
 
 app.use(globalErrorHandler);
