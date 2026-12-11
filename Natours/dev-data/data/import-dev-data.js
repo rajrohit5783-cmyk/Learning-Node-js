@@ -21,7 +21,7 @@ const Tour = require('./../../models/tourModels');
    .catch((err) => console.error('MongoDB error:', err));
  
 //READ JSON FILE
-const tours = JSON.parse(fs.readFileSync(`${__dirname}/tours-simple.json`, 'utf-8'));
+const tours = JSON.parse(fs.readFileSync(`${__dirname}/tours.json`, 'utf-8'));
 
 
 // IMPORT DATA IN DB
