@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { kMaxLength } = require('node:buffer');
 const slugify = require('slugify');
 const validator = require('validator');
+const User = require('./userModel');
 
 const tourSchema = new mongoose.Schema(
   {
@@ -118,6 +119,7 @@ const tourSchema = new mongoose.Schema(
         day: Number,
       },
     ],
+
   },
 
   {
@@ -134,6 +136,12 @@ tourSchema.virtual('durationWeeks').get(function () {
 //DOCUMENT MIDDLEWARE: runs before .save() and .create()
 tourSchema.pre('save', function () {
   this.slug = slugify(this.name, { lower: true });
+});
+
+tourSchema.pre('save',  async function(next){
+  const guidesPromises = this.guides.map(async id => await User.findById(id));
+  this.guides = await Promise.all(guidesPromises);
+  next();
 });
 
 // tourSchema.pre('save', function(){
