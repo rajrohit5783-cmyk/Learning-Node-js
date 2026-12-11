@@ -1,4 +1,3 @@
-
 const { join } = require('node:path');
 const Tour = require('./../models/tourModels');
 const APIFeatures = require('./../utils/apiFeatures');
@@ -11,39 +10,38 @@ exports.aliasTopTours = (req, res, next) => {
   next();
 };
 
-exports.getAllTours = catchAsync(async (req, res,next) => {
-    console.log(req.query);
-    const features = new APIFeatures(Tour.find(), req.query)
-      .filter()
-      .sort()
-      .limitFileds()
-      .paginate();
-    const tours = await features.query;
+exports.getAllTours = catchAsync(async (req, res, next) => {
+  console.log(req.query);
+  const features = new APIFeatures(Tour.find(), req.query)
+    .filter()
+    .sort()
+    .limitFileds()
+    .paginate();
+  const tours = await features.query;
 
-    console.log(
-      tours.map((tour) => ({
-        id: tour._id,
-        name: tour.name,
-      })),
-    ); 
+  console.log(
+    tours.map((tour) => ({
+      id: tour._id,
+      name: tour.name,
+    })),
+  );
 
-    //SEND RESPONSE
-    res.status(200).json({
-      status: 'Success',
-      results: tours.length,
-      data: {
-        tours
-      }
-    });
-  }
-);
+  //SEND RESPONSE
+  res.status(200).json({
+    status: 'Success',
+    results: tours.length,
+    data: {
+      tours,
+    },
+  });
+});
 
 exports.getTour = catchAsync(async (req, res, next) => {
   const tour = await Tour.findById(req.params.id);
   //Tour.findone({_id: req.params.id}); Same as above
 
-  if (!tour){
-     return next(new AppError('No tour found with that ID',404));
+  if (!tour) {
+    return next(new AppError('No tour found with that ID', 404));
   }
 
   res.status(200).json({
@@ -54,15 +52,15 @@ exports.getTour = catchAsync(async (req, res, next) => {
   });
 });
 
-exports.createTour = catchAsync(async (req, res,next) => {
+exports.createTour = catchAsync(async (req, res, next) => {
   const newTour = await Tour.create(req.body);
   // const newTour = new Tour({});
   // newTour.save()
   res.status(201).json({
-    status: 'success',  
+    status: 'success',
     data: {
-      tour: newTour
-    }
+      tour: newTour,
+    },
   });
 });
 
@@ -72,8 +70,8 @@ exports.updateTour = catchAsync(async (req, res, next) => {
     runValidators: true,
   });
 
-  if (!tour){
-     return next(new AppError('No tour found with that ID',404));
+  if (!tour) {
+    return next(new AppError('No tour found with that ID', 404));
   }
 
   res.status(200).json({
@@ -88,10 +86,9 @@ exports.updateTour = catchAsync(async (req, res, next) => {
 exports.deleteTour = catchAsync(async (req, res, next) => {
   const tour = await Tour.findByIdAndDelete(req.params.id);
 
-  if (!tour){
-     return next(new AppError('No tour found with that ID',404));
+  if (!tour) {
+    return next(new AppError('No tour found with that ID', 404));
   }
-
 
   res.status(204).json({
     status: 'Success',
@@ -102,81 +99,80 @@ exports.deleteTour = catchAsync(async (req, res, next) => {
 //Aggregation Pipeline
 
 exports.getTourStats = catchAsync(async (req, res, next) => {
-    const stats = await Tour.aggregate([
-      {
-        $match: { ratingsAverage: { $gte: 4.5}}
+  const stats = await Tour.aggregate([
+    {
+      $match: { ratingsAverage: { $gte: 4.5 } },
+    },
+    {
+      $group: {
+        _id: { $toUpper: '$difficulty' },
+        numTours: { $sum: 1 },
+        numRatings: { $sum: '$ratingsQuantity' },
+        avgRating: { $avg: '$ratingsAverage' },
+        avgPrice: { $avg: '$price' },
+        minPrice: { $min: '$price' },
+        maxprice: { $max: '$price' },
       },
-      {
-        $group: { 
-          _id: {$toUpper: '$difficulty'},
-          numTours: {$sum: 1},
-          numRatings: {$sum: '$ratingsQuantity'},
-          avgRating: { $avg: '$ratingsAverage'},
-          avgPrice: { $avg: '$price'},
-          minPrice: { $min: '$price'},
-          maxprice: { $max: '$price'},
-        }
-       
-      },
-        {
-        $sort: { avgPrice: 1 }
-        }
-        // {
-        //   $match: {_id: { $ne: 'EASY'}}
-        // }
-    ]);
-      res.status(200).json({
-        status: 'success',
-        data: {
-          stats
-        }
-      });
+    },
+    {
+      $sort: { avgPrice: 1 },
+    },
+    // {
+    //   $match: {_id: { $ne: 'EASY'}}
+    // }
+  ]);
+  res.status(200).json({
+    status: 'success',
+    data: {
+      stats,
+    },
+  });
 });
 
-exports.getMonthlyPlan = catchAsync(async (req, res,next) => {
-    const year = req.params.year* 1;
+exports.getMonthlyPlan = catchAsync(async (req, res, next) => {
+  const year = req.params.year * 1;
 
-    const plan = await Tour.aggregate([
-      {
-        $unwind: '$startDates'
+  const plan = await Tour.aggregate([
+    {
+      $unwind: '$startDates',
+    },
+    {
+      $match: {
+        startDates: {
+          $gte: new Date(`${year}-01-01`),
+          $lte: new Date(`${year}-12-31`),
+        },
       },
-      {
-        $match: {
-          startDates: {
-            $gte: new Date(`${year}-01-01`),
-            $lte: new Date(`${year}-12-31`),
-          }
-        }
-      },
-      {
+    },
+    {
       $group: {
-        _id: { $month: '$startDates'},
-        numTourStarts: {$sum: 1},
-        tours: {$push:'$name'}
-       }
+        _id: { $month: '$startDates' },
+        numTourStarts: { $sum: 1 },
+        tours: { $push: '$name' },
       },
-      {
-        $addFields: { month: '$_id'}
+    },
+    {
+      $addFields: { month: '$_id' },
+    },
+    {
+      $project: {
+        _id: 0,
       },
-      {
-        $project: {
-          _id: 0
-        }
-      },
-      {
-        $sort: { numTourStarts: -1}
-      },
-      {
-        $limit: 12
-      }
-    ]);
+    },
+    {
+      $sort: { numTourStarts: -1 },
+    },
+    {
+      $limit: 12,
+    },
+  ]);
 
-    res.status(200).json({
-        status: 'success',
-        data: {
-          plan
-        }
-      });
+  res.status(200).json({
+    status: 'success',
+    data: {
+      plan,
+    },
+  });
 });
 
 //BEFORE REFACTORING
@@ -369,6 +365,6 @@ exports.getMonthlyPlan = catchAsync(async (req, res,next) => {
 // //     res.status(404).json({
 // //       status: 'Fail',
 // //       message: err.message
-// //     });  
+// //     });
 // //   }
 // // };
