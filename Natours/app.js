@@ -14,6 +14,7 @@ const userRouter = require('./routes/userRoutes');
 const { error } = require('console');
 const errorController = require('./controllers/errorController');
 const { whitelist } = require('validator');
+const reviewRouter = require('./routes/reviewRoutes');
 
 const app = express();
 
@@ -29,7 +30,7 @@ if (process.env.NODE_ENV === 'development') {
 //Limit Requests from same API
 const limiter = rateLimit({
   max: 100,
-  WindowMs: 60 * 60 * 1000,
+  windowMs: 60 * 60 * 1000,
   message: 'Too many requests from this IP, please try again in an hour!!',
 });
 app.use('/api', limiter);
@@ -87,6 +88,7 @@ app.use((req, res, next) => {
 // 3) ROUTES
 app.use('/api/v1/tours', tourRouter); //This is known as mouting of
 app.use('/api/v1/users', userRouter);
+app.use('/api/v1/reviews', reviewRouter);
 // This should be in last only as it is for those routes which are not present and we are handling those
 
 app.all('*', (req, res, next) => {
