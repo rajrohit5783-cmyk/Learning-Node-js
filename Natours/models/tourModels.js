@@ -164,12 +164,12 @@ tourSchema.pre(/^find/, function () {
   this.start = Date.now();
 });
 
-tourSchema.pre(/^find/, function (next) {
+tourSchema.pre(/^find/, function () {
   this.populate({
     path: 'guides',
     select: '-__v -passwordChangedAt',
   });
-  next();
+  // next(); Don't use next() Because in your case, Mongoose 9 doesn't use next() in middleware hooks anymore.
 });
 
 tourSchema.post(/^find/, function (docs) {
