@@ -58,3 +58,4 @@ temp/
 
 # Optional package manager files
 # Keep package-lock.json committed
+.DS_Store
