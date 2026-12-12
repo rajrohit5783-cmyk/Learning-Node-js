@@ -37,9 +37,8 @@ exports.getAllTours = catchAsync(async (req, res, next) => {
   });
 });
 
-
 exports.getTour = catchAsync(async (req, res, next) => {
-  const tour = await Tour.findById(req.params.id);
+  const tour = await Tour.findById(req.params.id).populate('reviews');
   //Tour.findone({_id: req.params.id}); Same as above
 
   if (!tour) {
