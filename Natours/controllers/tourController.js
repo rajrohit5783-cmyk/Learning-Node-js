@@ -54,36 +54,27 @@ exports.getTour = catchAsync(async (req, res, next) => {
   });
 });
 
-exports.createTour = catchAsync(async (req, res, next) => {
-  const newTour = await Tour.create(req.body);
-  // const newTour = new Tour({});
-  // newTour.save()
-  res.status(201).json({
-    status: 'success',
-    data: {
-      tour: newTour,
-    },
-  });
-});
+exports.createTour = factory.createOne(Tour);
 
-exports.updateTour = catchAsync(async (req, res, next) => {
-  const tour = await Tour.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
-    runValidators: true,
-  });
+exports.updateTour = factory.updateOne(Tour);
+// exports.updateTour = catchAsync(async (req, res, next) => {
+//   const tour = await Tour.findByIdAndUpdate(req.params.id, req.body, {
+//     new: true,
+//     runValidators: true,
+//   });
 
-  if (!tour) {
-    return next(new AppError('No tour found with that ID', 404));
-  }
+//   if (!tour) {
+//     return next(new AppError('No tour found with that ID', 404));
+//   }
 
-  res.status(200).json({
-    status: 'success',
-    data: {
-      // tour: tour
-      tour, //both are same due to ES6 we no longer have to write when the name of property and value is same
-    },
-  });
-});
+//   res.status(200).json({
+//     status: 'success',
+//     data: {
+//       // tour: tour
+//       tour, //both are same due to ES6 we no longer have to write when the name of property and value is same
+//     },
+//   });
+// });
 
 exports.deleteTour = factory.deleteOne(Tour);
 
