@@ -49,6 +49,7 @@ const userSchema = new mongoose.Schema({
   },
 });
 
+// we commented out this (during importing the test data ) as data already contained the password so we are not excrypting them
 userSchema.pre('save', async function () {
   //Only run this fn if password was actually modified
   if (!this.isModified('password')) {

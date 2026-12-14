@@ -128,19 +128,22 @@ const tourSchema = new mongoose.Schema(
     toObject: { virtuals: true },
   },
 );
+
+// tourSchema.index({ price: 1 }); //Provides indexes so that we don't have to scan all the tours which will take a lot of time and resources
+tourSchema.index({ price: 1, ratingsAverage: -1 });
+tourSchema.index({ slug: 1 });
+
 //we can't use arrow fn in the virtual property  as we can't use this in arrpow fn and we have to use get() in virtual property.
 tourSchema.virtual('durationWeeks').get(function () {
   return this.duration / 7;
 });
 
-
 // Virtual  populate
 tourSchema.virtual('reviews', {
   ref: 'Review',
-  foreignField:'tour',
-  localField:'_id'
-}); 
-
+  foreignField: 'tour',
+  localField: '_id',
+});
 
 //DOCUMENT MIDDLEWARE: runs before .save() and .create()
 tourSchema.pre('save', function () {

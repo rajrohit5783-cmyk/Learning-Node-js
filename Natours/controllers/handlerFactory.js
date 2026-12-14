@@ -89,6 +89,7 @@ exports.getAll = (Model) =>
       .limitFileds()
       .paginate();
 
+    // const doc = await features.query.explain();
     const doc = await features.query;
 
     res.status(200).json({
