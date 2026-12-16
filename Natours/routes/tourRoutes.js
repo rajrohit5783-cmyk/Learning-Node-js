@@ -25,6 +25,16 @@ router
     authController.restrictTo('admin', 'lead-guide', 'guide'),
     tourController.getMonthlyPlan,
   );
+
+
+  // did't added those sp commented these
+// router
+//   .route('tours-within/:distance/center/:latlng/:unit')
+//   .get(tourController.getToursWithin);
+// // /tours-distance/233/center/-40,45/unit/mi
+
+
+
 router
   .route('/')
   .get(tourController.getAllTours)

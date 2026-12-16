@@ -173,6 +173,29 @@ exports.getMonthlyPlan = catchAsync(async (req, res, next) => {
   });
 });
 
+
+// did't added the geolocation one
+
+// exports.getToursWithin = (req, res, next) => {
+//   const { distance, latlng, unit } = req.params;
+//   const [lat,lng] = latlng.split(',');
+
+//   if (!lat || !lng) {
+//     next(
+//       new AppError(
+//         'Please Provide latitude and longitude in the format lat, lng',
+//         400,
+//       ),
+//     );
+//   }
+
+//   console.log(distance, lat, lng, unit);
+
+//   res.status(200).json({
+//     status: 'Success',
+//   });
+// };
+
 //BEFORE REFACTORING
 
 // const fs = require('fs');
