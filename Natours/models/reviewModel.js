@@ -1,12 +1,14 @@
-// review / rating / createdAt / ref to tour / ref to user
+// // review / rating / createdAt / ref to tour / ref to user
+
+
 const mongoose = require('mongoose');
-const path = require('node:path');
+const Tour = require('./../models/tourModels');
 
 const reviewSchema = new mongoose.Schema(
   {
     review: {
       type: String,
-      required: [true, 'Review can not be empty!!'],
+      required: [true, 'Review cannot be empty!'],
     },
     rating: {
       type: Number,
@@ -29,22 +31,157 @@ const reviewSchema = new mongoose.Schema(
     },
   },
   {
-    // iske bare me padho isko kyu add kiya and how can we add in the schema
     toJSON: { virtuals: true },
     toObject: { virtuals: true },
   },
 );
 
-reviewSchema.pre(/^find/, function(){
+reviewSchema.index({ tour: 1, user: 1}, { unique: true});
+
+
+// Populate tour and user
+reviewSchema.pre(/^find/, function () {
   this.populate({
-    path:'tour',
-    select:'name'
+    path: 'tour',
+    select: 'name',
   }).populate({
-    path:'user',
-    select:'name photo'
+    path: 'user',
+    select: 'name photo',
   });
+});
+
+// Calculate average ratings
+reviewSchema.statics.calcAverageRatings = async function (tourId) {
+  const stats = await this.aggregate([
+    {
+      $match: { tour: tourId },
+    },
+    {
+      $group: {
+        _id: '$tour',
+        nRating: { $sum: 1 },
+        avgRating: { $avg: '$rating' },
+      },
+    },
+  ]);
+
+  if (stats.length > 0) {
+    await Tour.findByIdAndUpdate(tourId, {
+      ratingsQuantity: stats[0].nRating,
+      ratingsAverage: stats[0].avgRating,
+    });
+  } else {
+    await Tour.findByIdAndUpdate(tourId, {
+      ratingsQuantity: 0,
+      ratingsAverage: 4.5,
+    });
+  }
+};
+
+// After creating a review
+reviewSchema.post('save', async function () {
+  await this.constructor.calcAverageRatings(this.tour);
+});
+
+// Before updating or deleting a review
+reviewSchema.pre(/^findOneAnd/, async function () {
+  this.r = await this.model.findOne(this.getFilter());
+});
+
+// After updating or deleting a review
+reviewSchema.post(/^findOneAnd/, async function () {
+  if (this.r) {
+    await this.r.constructor.calcAverageRatings(this.r.tour);
+  }
 });
 
 const Review = mongoose.model('Review', reviewSchema);
 
 module.exports = Review;
+
+// const mongoose = require('mongoose');
+// const Tour = require('./../models/tourModels');
+// const path = require('node:path');
+// const { findByIdAndDelete } = require('./userModel');
+// const { findByIdAndUpdate } = require('./reviewModel');
+// const { doesNotMatch } = require('node:assert');
+
+// const reviewSchema = new mongoose.Schema(
+//   {
+//     review: {
+//       type: String,
+//       required: [true, 'Review can not be empty!!'],
+//     },
+//     rating: {
+//       type: Number,
+//       min: 1,
+//       max: 5,
+//     },
+//     createdAt: {
+//       type: Date,
+//       default: Date.now,
+//     },
+//     tour: {
+//       type: mongoose.Schema.ObjectId,
+//       ref: 'Tour',
+//       required: [true, 'Review must belong to a tour.'],
+//     },
+//     user: {
+//       type: mongoose.Schema.ObjectId,
+//       ref: 'User',
+//       required: [true, 'Review must belong to a user'],
+//     },
+//   },
+//   {
+//     // iske bare me padho isko kyu add kiya and how can we add in the schema
+//     toJSON: { virtuals: true },
+//     toObject: { virtuals: true },
+//   },
+// );
+
+// reviewSchema.pre(/^find/, function () {
+//   this.populate({
+//     path: 'tour',
+//     select: 'name',
+//   }).populate({
+//     path: 'user',
+//     select: 'name photo',
+//   });
+// });
+
+// reviewSchema.statics.calcAverageRatings = async function (tourId) {
+//   const stats = await this.aggregate([
+//     {
+//       $match: { tour: tourId },
+//     },
+//     {
+//       $group: {
+//         _id: '$tour',
+//         nRating: { $sum: 1 },
+//         avgRating: { $avg: '$rating' },
+//       },
+//     },
+//   ]);
+//   console.log(stats);
+
+//   await Tour.findByIdAndUpdate(tourId, {
+//     ratingsQuantity: stats[0].nRating,
+//     ratingsAverage: stats[0].avgRating,
+//   });
+// };
+
+// reviewSchema.post('save', function () {
+//   //this points to current review
+//   this.constructor.calcAverageRatings(this.tour);
+// });
+
+// //findByIdAndDelete and findByIdAndUpdate does't have the doucment middleware it only have the query so we can't use the this to point to current doc
+// // so this is the trick
+// reviewSchema.pre(/^findOneAnd/, async function(){
+//   const r = await this.model.findOne();
+//   console.log(r);
+// })
+
+// const Review = mongoose.model('Review', reviewSchema);
+
+// module.exports = Review;
